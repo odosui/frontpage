@@ -94,11 +94,16 @@ npm run user:passwd --prefix server -- me@example.com a-new-password
 npm run user:delete --prefix server -- me@example.com
 ```
 
-Inside the production container the compiled entrypoint is `npm run user`:
+The `npm run` scripts above need `tsx` and the TypeScript sources, so they only work in a development checkout. The production image ships just the compiled code, so run the CLI with `node` there:
 
 ```bash
-docker exec -it frontpage npm run user --prefix server -- create me@example.com my-long-password
+docker compose exec frontpage node dist/users/cli.js create me@example.com my-long-password
+docker compose exec frontpage node dist/users/cli.js list
+docker compose exec frontpage node dist/users/cli.js passwd me@example.com a-new-password
+docker compose exec frontpage node dist/users/cli.js delete me@example.com
 ```
+
+With a plain `docker run` container, use `docker exec -it <container> node dist/users/cli.js …` instead.
 
 A session is a signed, httpOnly cookie lasting 30 days. Signing out drops it; rotating `FRONTPAGE_SECRET` invalidates every session at once.
 
